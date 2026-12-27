@@ -16,7 +16,7 @@ const LINKS = {
   phone:     "tel:" + PHONE,
   phone2:    "tel:" + PHONE2,
   map:       "https://www.google.com/maps/search/?api=1&query=Old+Chandgaon+Thana+Chattogram",
-  cv:        "cv.pdf",                                      // your CV (already included in this folder)
+  cv:        "Mohammad_Golam_Hossain_Chowdhury-CV.pdf",                                      // your CV (already included in this folder)
   credly:    "https://www.credly.com/"                      // <- paste your full Credly / NetAcad profile URL here
 };
 
@@ -210,13 +210,52 @@ if (matchMedia("(hover: hover)").matches && !reduce) {
 }
 
 /* ---------- Contact form: opens the visitor's email app ---------- */
-$("#form").addEventListener("submit", e => {
-  e.preventDefault();
-  const el = e.target.elements, note = $("#formNote");
-  const name = el.name.value.trim(), mail = el.email.value.trim(), subj = el.subject.value.trim(), msg = el.msg.value.trim();
-  if (!name || !/^\S+@\S+\.\S+$/.test(mail) || !subj || !msg) { note.textContent = "Please fill in all fields with a valid email."; return; }
-  const body = encodeURIComponent(`${msg}\n\nFrom: ${name} (${mail})`);
-  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${body}`;
-  note.textContent = "Opening your email app...";
-  e.target.reset();
-});
+
+/* ---------- Contact Form: Open Gmail Compose ---------- */
+
+const contactForm = $("#form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const el = e.target.elements;
+    const note = $("#formNote");
+
+    const name = el.name.value.trim();
+    const mail = el.email.value.trim();
+    const subj = el.subject.value.trim();
+    const msg = el.msg.value.trim();
+
+    // Validate form
+    if (
+      !name ||
+      !/^\S+@\S+\.\S+$/.test(mail) ||
+      !subj ||
+      !msg
+    ) {
+      note.textContent = "Please fill in all fields with a valid email.";
+      return;
+    }
+
+    // Prepare email content
+    const body = `${msg}\n\nFrom: ${name}\nEmail: ${mail}`;
+
+    // Gmail Compose URL
+    const gmailURL =
+      "https://mail.google.com/mail/?view=cm&fs=1" +
+      "&to=" + encodeURIComponent(EMAIL) +
+      "&su=" + encodeURIComponent(subj) +
+      "&body=" + encodeURIComponent(body);
+
+    // Open Gmail in a new tab
+    const gmailWindow = window.open(gmailURL, "_blank");
+
+    if (gmailWindow) {
+      note.textContent = "Gmail Compose opened successfully!";
+      contactForm.reset();
+    } else {
+      note.textContent = "Please allow pop-ups to open Gmail.";
+    }
+  });
+}
